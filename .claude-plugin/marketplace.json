@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "pr-body",
+  "description": "Write PR bodies with proof instead of claims: first line, smallest visual, before and after evidence, not verified, merge danger.",
+  "owner": {
+    "name": "Rob"
+  },
+  "plugins": [
+    {
+      "name": "pr-body",
+      "description": "The write-pr skill: change types, evidence ranking, one-way and two-way doors, blast radius, and a read-back with claim labels.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

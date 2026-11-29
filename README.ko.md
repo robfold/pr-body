@@ -1,75 +1,73 @@
-# PR Body
+# pr-body
 
-리뷰어가 믿을 수 있는 PR 본문을 씁니다. 변경을 가장 작은 그림으로 보여 주고, 실제 실행 결과로 전후를 증명합니다. 확인하지 않은 것과 머지 위험도 적습니다.
+[English](README.md) · 한국어
 
-PR Body는 Claude Code, Codex 같은 코딩 에이전트용 스킬 `write-pr`입니다. 에이전트가 자기 작업을 자랑하는 요약을 쓰지 않게 막고, 그 자리에 증거를 요구합니다. 본문의 모든 주장은 diff의 한 줄이나 실제로 실행한 명령의 출력을 가리킵니다.
+리뷰어가 믿을 수 있는 PR 본문을 씁니다. `write-pr` 스킬은 리뷰어에게 네 가지를 줍니다. 변경을 보여 주는 가장 작은 그림, 실제로 돌린 명령의 증거, 아무도 확인하지 않은 것, 머지를 되돌리기가 얼마나 어려운지입니다.
 
-[English](README.md) | 한국어
+- **수고 말고 증거를 씁니다.** 주장마다 diff 줄이나 이름 붙은 명령의 출력을 가리킵니다. 실행 기록 없는 "테스트 전부 통과"는 쓰지 않습니다.
+- **성공 문구는 주장입니다.** "Installed", "Deployed", "Merged"는 결과가 놓이는 곳에서 확인합니다. 폴더, 라이브 판, 머지된 커밋이 그곳입니다.
+- **첫 줄이 일을 합니다.** 첫 줄에 변경 종류와 그 효과를 씁니다. 첫 줄은 메일 제목, 이력, 검색에 그대로 나오기 때문입니다.
+- **빈칸을 적습니다.** 확인하지 않은 것 절에 건너뛴 것과 그 이유를 씁니다. 머지 뒤가 아니라 머지 전에 보입니다.
+- **위험을 판정합니다.** 단방향 문인지 양방향 문인지 적고, 영향 범위를 화면, 서비스, 사용자 이름으로 씁니다. "중간"이라고 쓰지 않습니다.
+- **변경 하나에 문제 하나.** 섞인 diff에는 본문을 늘리지 않고 나누자고 제안합니다.
 
-## 막아 주는 문제
+## 생김새
 
-- 테스트를 돌리지 않고 "테스트 모두 통과"라고 쓰는 일
-- diff를 한 줄씩 다시 설명하는 긴 글
-- 되돌릴 수 없는 데이터 변경을 평범한 PR 한가운데 묻어 두는 일
-- 영향을 받는 대상 없이 위험을 "낮음", "보통"으로만 쓰는 일
-- 아무도 확인하지 않은 부분을 말하지 않는 일
+```
+변경 읽기 → 첫 줄 → 가장 작은 그림 → 증거 → 확인하지 않은 것 → 머지 위험 → 점검과 다시 읽기
+```
 
-## 무엇을 얻는가
+| 참고 문서 | 정하는 것 |
+|---|---|
+| [body.md](skills/write-pr/references/body.md) | 양식, 첫 줄, 요약, 기록으로서의 본문 |
+| [change-types.md](skills/write-pr/references/change-types.md) | 새 코드, 동작 변경, 버그 수정, 되돌리기, 리팩터링마다 필요한 증거와 나눌 신호 |
+| [visuals.md](skills/write-pr/references/visuals.md) | 작은 그림 목록과 블록 전체를 보여 줄 때 |
+| [evidence.md](skills/write-pr/references/evidence.md) | 증거 등급과 출력을 붙이는 규칙 |
+| [danger.md](skills/write-pr/references/danger.md) | 단방향·양방향 문, 영향 범위, 두 문이 섞인 경우 |
 
-| 제공 기능 | 작동 방식 | 얻는 이점 |
-|---|---|---|
-| 가장 작은 그림 | 의사코드, 호출 트리, 컴포넌트 트리, 파일 트리, Mermaid, diff 스케치 중 하나를 고릅니다 | 리뷰어가 변경의 모양을 몇 초 안에 봅니다 |
-| 전후 증거 | 명령 이름과 실제 출력을 붙이고, 증거의 강도 순서를 따릅니다 | 리뷰가 믿음이 아니라 증거에서 시작합니다 |
-| 확인하지 않은 것 | 건너뛴 확인과 그 이유를 적습니다 | 빈틈이 머지 전에 보입니다 |
-| 머지 위험 | 되돌릴 수 있는 변경인지와 영향 범위를 구체적으로 적습니다 | 위험한 머지가 필요한 주의를 받습니다 |
-
-## 작업 흐름
-
-**Read → Picture → Prove → Gap → Danger → Check** 순서로 진행합니다.
-
-1. 기준 브랜치와의 diff, 연결된 GitHub issue, PR 템플릿을 읽습니다.
-2. 핵심 변경을 보여 주는 가장 작은 그림을 고릅니다.
-3. 실행 전후의 실제 출력을 붙이고 명령 이름을 적습니다.
-4. 확인하지 않은 것을 적습니다.
-5. 되돌릴 수 있는 변경인지 판정하고 영향 범위를 적습니다.
-6. 본문을 diff와 다시 대조하고, 근거가 없는 주장을 지웁니다.
+스킬의 한국어 전문은 [SKILL.ko.md](skills/write-pr/SKILL.ko.md)에 있습니다. 에이전트는 [SKILL.md](skills/write-pr/SKILL.md)를 읽습니다.
 
 ## 설치
 
-```sh
+Claude Code:
+
+```
+/plugin marketplace add robfold/pr-body
+/plugin install pr-body@pr-body
+```
+
+다른 에이전트는 [skills CLI](https://skills.sh)로 설치합니다.
+
+```
 npx skills add robfold/pr-body
 ```
 
-또는 저장소를 복제하고 `skills/write-pr`를 사용자 skills 디렉터리로 복사합니다.
+또는 [`skills/write-pr/`](skills/write-pr/) 폴더를 에이전트의 스킬 폴더에 복사합니다. Claude Code는 `~/.claude/skills/`입니다.
 
-```sh
-git clone https://github.com/robfold/pr-body.git
-cd pr-body
-mkdir -p ~/.agents/skills
-cp -R skills/write-pr ~/.agents/skills/
-```
+## 쓰는 법
 
-## 사용
-
-에이전트는 PR 본문을 쓸 때 이 스킬을 스스로 고릅니다. 직접 부를 수도 있습니다.
+에이전트는 PR이나 MR 본문을 쓸 때 이 스킬을 엽니다. 직접 부를 수도 있습니다.
 
 ```text
-$write-pr 이 브랜치의 PR 본문을 써 줘. 실제로 실행한 명령의 출력만 쓰고, 확인하지 않은 것도 적어 줘.
+$write-pr 이 브랜치의 PR 본문을 써줘. 실제로 돌린 명령의 출력만 쓰고, 확인하지 않은 것을 밝혀줘.
 ```
 
-## 경계
+스킬이 하는 일은 다음과 같습니다.
 
-- 코드 리뷰를 하지 않습니다. 변경을 설명하고 증명할 뿐, 코드의 좋고 나쁨을 판정하지 않습니다.
-- 요청이 없으면 PR을 만들거나 승인하거나 머지하지 않습니다.
-- 테스트 수, 수치, 티켓 번호, 승인을 지어내지 않습니다.
-- 그림을 강제하지 않습니다. 도움이 될 때만 고릅니다.
+1. diff, 연결된 issue, PR 양식을 읽고 변경 종류를 정합니다.
+2. 첫 줄, 요약, 작은 그림 하나를 씁니다.
+3. 전과 후 출력을 정확한 명령과 함께 붙입니다.
+4. 확인하지 않은 것을 적고 머지 위험을 판정합니다.
+5. 주장마다 확인, 추론, 미확인 꼬리표를 답니다. 아무것도 가리키지 않는 주장은 지우고 본문을 보여 줍니다. PR 생성과 머지는 요청할 때만 합니다.
 
 ## 출처
 
-- Matt Pocock의 MIT 프로젝트 [`mattpocock/skills`](https://github.com/mattpocock/skills)에 있는 [`pr`](https://github.com/mattpocock/skills/tree/main/skills/engineering/pr) 스킬의 Summary, Evidence, Merge Danger 구조를 다시 설계했습니다. 문장은 새로 썼습니다.
-- 그림 목록과 "그림은 그것이 뒷받침하는 문장 옆에 둔다"는 규칙은 Dex Horthy(HumanLayer)의 [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md)에서 왔습니다. 원본 `pr` 스킬이 밝힌 출처이며, 예시는 새로 썼습니다.
-- 되돌릴 수 있는 결정과 없는 결정(two-way door, one-way door)의 구분은 Jeff Bezos의 2015년 Amazon 주주 서한에서 왔습니다.
+규칙은 스킬 저장소 묶음의 PR을 쓰면서 정했고, 책 한 권과 대조했습니다.
+
+- Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, 9장 "Code Review"
+
+구조는 Matt Pocock의 [`mattpocock/skills`](https://github.com/mattpocock/skills)(MIT)에 있는 `pr` 스킬에서 출발했습니다. 그림 목록은 Dex Horthy의 `show-me`에서 왔습니다. 문장은 새로 썼습니다. 읽은 절, 실제로 겪은 일에서 나온 규칙, 미리 정한 규칙은 [sources.ko.md](skills/write-pr/references/sources.ko.md)에 있습니다.
 
 ## 라이선스
 
-MIT. Copyright (c) 2026 Matt Pocock, Copyright (c) 2026 Rob.
+[MIT](LICENSE)
