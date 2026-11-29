@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write PR"
+  short_description: "PR bodies with proof, gaps, and merge danger"
+  default_prompt: "Use $write-pr to write this pull request body from the diff, with real before-and-after evidence, what was not verified, and a merge-danger call."
