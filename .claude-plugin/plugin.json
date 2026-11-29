@@ -1,0 +1,10 @@
+{
+  "name": "pr-body",
+  "version": "0.2.0",
+  "description": "PR and MR bodies a reviewer can check: smallest picture, proof from commands that ran, what was not verified, merge danger.",
+  "author": {
+    "name": "Rob"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/robfold/pr-body"
+}

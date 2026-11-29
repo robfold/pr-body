@@ -1,73 +1,59 @@
 ---
 name: write-pr
-description: Use when writing or updating a pull request or merge request body, PR description, or MR summary, so a reviewer sees the change, real proof that it works, what was not verified, and how dangerous the merge is. Korean triggers "PR 본문 써", "PR 설명 써줘", "MR 본문 정리해", "리뷰어가 보기 쉽게 PR 써". Not for reviewing code or writing commit messages.
+description: Write or update a pull request or merge request body that a reviewer can check, with the smallest picture of the change, proof from commands that ran, what was not verified, and how hard the merge is to undo. Use when writing a PR description, MR summary, or PR body, or when a body says "all tests pass" with nothing behind it. Korean triggers "PR 본문 써", "PR 설명 써줘", "MR 본문 정리해", "리뷰어가 보기 쉽게 PR 써". Not for reviewing code or writing commit messages; to prove a bug fix before its PR, use bug-diagnosis.
 ---
 
 # Write PR
 
-## Core principle
+A PR body is evidence for one reviewer. It shows the change, proves it with output from commands that ran, says what nobody checked, and calls how hard the merge is to undo.
 
-A PR body is evidence for a reviewer, not a story about your work. Show the change, prove it works, say what you did not check, and call the danger of merging it.
+PR bodies written without this skill fail in three ways:
 
-## Workflow
+- **Effort stands in for proof.** The body says "all tests pass" or "deployed" with no run behind it. A tool's own success line is a claim too.
+- **The danger hides in the middle.** A data migration or a published package sits in paragraph four of a routine change, and the reviewer approves the routine part.
+- **Gaps stay silent.** Nobody writes down what was not checked, so the reviewer assumes it was.
 
-Follow **Read → Picture → Prove → Gap → Danger → Check**:
+## Steps
 
-1. **Read:** Read the diff against the merge base (`git diff <base>...HEAD`), the linked issue or spec, and the repository's PR template. If a template exists, fill it and fit these sections inside it.
-2. **Picture:** Pick the smallest visual that makes the key change clear. Use the menu in [references/visuals.md](references/visuals.md). One visual is usually enough. Never paste the whole diff.
-3. **Prove:** Show before and after. Paste real output from commands you ran: test runs, console output, HTTP responses, screenshots. Name the exact command.
-4. **Gap:** List what you did not verify and why: platforms not tried, suites skipped, manual steps not done, flaky runs.
-5. **Danger:** Call the door and the blast radius.
-6. **Check:** Re-read the body against the diff. Every claim must point to a diff line or an output block. Delete claims that point to nothing.
+### 1. Read the change
 
-## Template
+Read the diff against the merge base (`git diff <base>...HEAD`), the linked issue or spec, and the repository's PR template. If a template exists, fill it and fit these sections inside it. Name the **change type** (new code, behaviour change, bug fix, rollback, refactor) with [change-types.md](references/change-types.md). If the diff carries more than one issue, say so and suggest a split before you write.
 
-```markdown
-## Summary
+### 2. Write the first line
 
-<one or two sentences>
+The first line names the type of change and what it does. It becomes the subject line in mail, history, and search, so "Bug fix" alone says nothing. Read [body.md](references/body.md) for the template and the summary.
 
-<smallest visual>
+### 3. Draw the smallest picture
 
-## Evidence
+Pick one view that answers the reviewer's first question: what changed, and where. Read [visuals.md](references/visuals.md). Never paste the diff.
 
-**Before:** <failing test, error output, screenshot>
-**After:** <passing test, correct output, screenshot>
-Command: `<exact command>`
+### 4. Prove it
 
-## Not verified
+Paste **before** and **after** from commands you ran, and name each command. Rank the proof with [evidence.md](references/evidence.md). With no run output, write "No run output" and move the claim to step 5.
 
-- <what was not checked, and why>
+### 5. Name what was not verified
 
-## Merge danger
+List what you did not check and why: platforms not tried, suites skipped, manual steps not done, flaky runs, and checks that passed but do not cover the risk.
 
-**Door:** one-way | two-way: <why>
-**Blast radius:** <who or what breaks if this is wrong>
-```
+### 6. Call the merge danger
 
-Skip preambles such as "This PR...". Keep prose short. Use the project's own terms from its glossary, code names, and docs. Do not coin synonyms.
+Say whether the merge is a **one-way door** or a **two-way door**, and name the **blast radius**: the pages, services, users, or environments that break if it is wrong. Read [danger.md](references/danger.md). If both doors are in one PR, say so first and suggest splitting the one-way part out.
 
-## Evidence ranking
+### 7. Check the body and read it back
 
-1. **Screenshot or recording**, when the change is visible and the environment can show it.
-2. **Execution output:** a test that fails before and passes after, console output, a real response.
-3. **Static checks:** type check, lint, build. These say the code compiles, not that it works.
-4. **Reasoning only.** This is not evidence. Put it under "Not verified".
+Re-read the body against the diff before you send it. Mark each claim **confirmed** (it points to a diff line or an output block), **inferred** (it follows from confirmed claims; say which), or **unknown** (move it to Not verified). Delete claims that point to nothing. Show the body to the user. When review settles a new decision, update the body.
 
-If you have no run output, the Evidence section says "No run output" and the gap goes to "Not verified". Never fill Evidence with what you expect to happen.
+## Rules that hold at every size
 
-## Merge danger
+- **No run, no claim.** "CI will verify" and "should work" are not evidence.
+- **A success line is a claim.** Check the result where it lands: the folder, the live version, the page.
+- **One change, one issue.** A mixed change gets a split suggestion, not a longer body.
+- **The one-way door goes first.** Never bury it under routine changes.
+- **Name consumers, not levels.** Write "checkout page on mobile Safari", not "medium".
+- **Use the project's words.** Take names from its code, docs, and glossary; do not coin synonyms.
+- **Redact.** No secrets, tokens, or private data in evidence.
+- **Draft only.** Create, edit, approve, or merge the PR only when the user asks.
 
-- **Two-way door:** reverting the merge restores the old state and nothing is lost. Pure code changes, flagged features, additive endpoints.
-- **One-way door:** reverting does not undo it. Data migrations that drop or rewrite rows, deleted files that others read, published packages, sent messages, removed public APIs, rotated secrets.
-- **Blast radius:** name concrete consumers: pages, services, users, environments. Write "checkout page on mobile Safari", not "medium".
+## Sources
 
-If a PR mixes both doors, say so first, and suggest splitting the one-way part out.
-
-## Guardrails
-
-- Never claim a check that was not run. "CI will verify" and "should work" are not evidence.
-- Do not invent ticket numbers, metrics, reviewers, approvals, or test counts.
-- Do not hide a one-way door in the middle of the body. Put it at the top of Merge danger.
-- Do not paste secrets, tokens, or private data into evidence. Redact them.
-- Draft the body. Create, edit, approve, or merge the PR only when the user asks.
+[sources.md](references/sources.md) says where each rule came from and what this skill borrows from published work.
