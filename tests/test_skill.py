@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL_DIR = ROOT / "skills" / "write-pr"
+SKILL_DIR = ROOT / "skills" / "show-the-proof"
 SKILL = SKILL_DIR / "SKILL.md"
 SKILL_KO = SKILL_DIR / "SKILL.ko.md"
 REFS = SKILL_DIR / "references"
@@ -33,11 +33,11 @@ def frontmatter(text):
     return match.group(1) if match else None
 
 
-class WritePrSkillTest(unittest.TestCase):
+class ShowTheProofSkillTest(unittest.TestCase):
     def test_frontmatter_is_discoverable(self):
         meta = frontmatter(read(SKILL))
         self.assertIsNotNone(meta)
-        self.assertRegex(meta, r"(?m)^name: write-pr$")
+        self.assertRegex(meta, r"(?m)^name: show-the-proof$")
         description = re.search(r"(?m)^description: (.+)$", meta).group(1)
         self.assertIn("Use when", description)
         self.assertIn("Korean triggers", description)
@@ -104,9 +104,9 @@ class WritePrSkillTest(unittest.TestCase):
 
     def test_ui_metadata_invokes_the_skill(self):
         text = read(OPENAI_YAML)
-        self.assertIn('display_name: "Write PR"', text)
+        self.assertIn('display_name: "Show the Proof"', text)
         self.assertIn("short_description:", text)
-        self.assertIn("$write-pr", text)
+        self.assertIn("$show-the-proof", text)
 
     def test_skill_stays_small(self):
         self.assertLessEqual(len(re.findall(r"\S+", read(SKILL))), 900)
@@ -116,7 +116,7 @@ class KoreanTextTest(unittest.TestCase):
     def test_skill_ko_mirrors_skill(self):
         english, korean = read(SKILL), read(SKILL_KO)
         self.assertIsNone(frontmatter(korean))
-        self.assertTrue(korean.startswith("# Write PR (한국어)"))
+        self.assertTrue(korean.startswith("# Show the Proof (한국어)"))
         self.assertIn("[SKILL.md](SKILL.md)", korean)
         for level in (2, 3):
             self.assertEqual(len(headings(english, level)), len(headings(korean, level)), level)
@@ -161,12 +161,12 @@ class PublicSurfaceTest(unittest.TestCase):
     def test_plugin_manifests(self):
         plugin = json.loads(read(PLUGIN))
         market = json.loads(read(MARKET))
-        self.assertEqual(plugin["name"], "pr-body")
-        self.assertEqual(plugin["version"], "0.2.0")
+        self.assertEqual(plugin["name"], "show-the-proof")
+        self.assertEqual(plugin["version"], "0.3.0")
         self.assertEqual(plugin["license"], "MIT")
-        self.assertEqual(plugin["repository"], "https://github.com/robfold/pr-body")
-        self.assertEqual(market["name"], "pr-body")
-        self.assertEqual(market["plugins"][0]["name"], "pr-body")
+        self.assertEqual(plugin["repository"], "https://github.com/robfold/show-the-proof")
+        self.assertEqual(market["name"], "show-the-proof")
+        self.assertEqual(market["plugins"][0]["name"], "show-the-proof")
         self.assertEqual(market["plugins"][0]["source"], "./")
 
     def test_readmes_share_the_promise_and_install_paths(self):
@@ -174,12 +174,24 @@ class PublicSurfaceTest(unittest.TestCase):
         self.assertIn("pull request bodies a reviewer can trust", english)
         self.assertIn("리뷰어가 믿을 수 있는 PR 본문", korean)
         for text in (english, korean):
-            self.assertIn("/plugin marketplace add robfold/pr-body", text)
-            self.assertIn("/plugin install pr-body@pr-body", text)
-            self.assertIn("npx skills add robfold/pr-body", text)
+            self.assertIn("/plugin marketplace add robfold/show-the-proof", text)
+            self.assertIn("/plugin install show-the-proof@show-the-proof", text)
+            self.assertIn("npx skills add robfold/show-the-proof", text)
             self.assertIn("SKILL.ko.md", text)
-            self.assertIn("$write-pr", text)
+            self.assertIn("$show-the-proof", text)
             self.assertIn("mattpocock/skills", text)
+
+    def test_old_names_stay_out(self):
+        old_names = ("write-pr", "pr-body", "bug-diagnosis", "diagnose-bug")
+        for path in ROOT.rglob("*"):
+            if not path.is_file() or ".git" in path.parts or "tests" in path.parts or path.suffix == ".pyc":
+                continue
+            text = path.read_text(encoding="utf-8")
+            if path.name.startswith("sources"):
+                text = re.sub(r"## Upstream.*?(?=\n## |\Z)", "", text, flags=re.S)
+            for old in old_names:
+                for pattern in ("$" + old, "skills/" + old, "robfold/" + old, "name: " + old, old + "@"):
+                    self.assertNotIn(pattern, text, f"{path.relative_to(ROOT)}: {pattern}")
 
     def test_license_is_mit_and_rob_owned(self):
         text = read(LICENSE)

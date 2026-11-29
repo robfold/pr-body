@@ -1,9 +1,9 @@
 ---
-name: write-pr
-description: Write or update a pull request or merge request body that a reviewer can check, with the smallest picture of the change, proof from commands that ran, what was not verified, and how hard the merge is to undo. Use when writing a PR description, MR summary, or PR body, or when a body says "all tests pass" with nothing behind it. Korean triggers "PR 본문 써", "PR 설명 써줘", "MR 본문 정리해", "리뷰어가 보기 쉽게 PR 써". Not for reviewing code or writing commit messages; to prove a bug fix before its PR, use bug-diagnosis.
+name: show-the-proof
+description: Write or update a pull request or merge request body that a reviewer can check, with the smallest picture of the change, proof from commands that ran, what was not verified, and how hard the merge is to undo. Use when writing a PR description, MR summary, or PR body, or when a body says "all tests pass" with nothing behind it. Korean triggers "PR 본문 써", "PR 설명 써줘", "MR 본문 정리해", "리뷰어가 보기 쉽게 PR 써". Not for reviewing code or writing commit messages; to prove a bug fix before its PR, use make-it-fail.
 ---
 
-# Write PR
+# Show the Proof
 
 A PR body is evidence for one reviewer. It shows the change, proves it with output from commands that ran, says what nobody checked, and calls how hard the merge is to undo.
 

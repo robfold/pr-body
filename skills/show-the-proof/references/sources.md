@@ -37,6 +37,6 @@ These sections were read on O'Reilly Learning for this skill. The book is about 
 
 ## Related skills
 
-- [bug-diagnosis](https://github.com/robfold/bug-diagnosis): builds the red-then-green test that a bug-fix PR shows as its evidence.
+- [make-it-fail](https://github.com/robfold/make-it-fail): builds the red-then-green test that a bug-fix PR shows as its evidence.
 - [solo-agent-guards](https://github.com/robfold/solo-agent-guards): proves a test catches the bug before anyone says "done".
 - [decision-questionnaire](https://github.com/robfold/decision-questionnaire): when a PR waits on a decision only one person can make.

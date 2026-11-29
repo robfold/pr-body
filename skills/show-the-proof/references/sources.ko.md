@@ -39,6 +39,6 @@
 
 ## 이웃 스킬
 
-- [bug-diagnosis](https://github.com/robfold/bug-diagnosis): 버그 수정 PR이 증거로 보여 주는 실패 후 통과 테스트를 만든다.
+- [make-it-fail](https://github.com/robfold/make-it-fail): 버그 수정 PR이 증거로 보여 주는 실패 후 통과 테스트를 만든다.
 - [solo-agent-guards](https://github.com/robfold/solo-agent-guards): "끝났다"고 말하기 전에 테스트가 그 버그를 잡는지 증명한다.
 - [decision-questionnaire](https://github.com/robfold/decision-questionnaire): 한 사람만 내릴 수 있는 결정을 PR이 기다릴 때 쓴다.
