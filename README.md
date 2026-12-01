@@ -62,6 +62,12 @@ The skill:
 4. Lists what was not verified and calls the merge danger.
 5. Labels every claim as confirmed, inferred, or unknown, deletes claims that point to nothing, and shows you the body. It creates or merges the PR only when you ask.
 
+## Testing
+
+```sh
+python3 -m unittest discover -s tests
+```
+
 ## Sources
 
 The rules come from writing the pull requests for a batch of skill repositories, checked against one book:
