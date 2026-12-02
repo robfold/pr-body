@@ -1,5 +1,5 @@
 {
-  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "show-the-proof",
   "description": "Write PR bodies with proof instead of claims: first line, smallest visual, before and after evidence, not verified, merge danger.",
   "owner": {
